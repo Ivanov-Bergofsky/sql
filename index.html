@@ -3,29 +3,592 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Website</title>
+    <title>FOODEAT | The Zenith of Gastronomy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --gold: #c5a059;
+            --obsidian: #0a0a0a;
+            --cream: #f9f8f4;
+            --transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--cream);
+            color: var(--obsidian);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .serif { font-family: 'Bodoni Moda', serif; }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 8px; height: 8px;
+            background: var(--gold);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+        #cursor-follower {
+            width: 40px; height: 40px;
+            border: 1px solid var(--gold);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Luxury Framing */
+        .frame-top, .frame-bottom, .frame-left, .frame-right {
+            position: fixed; background: var(--cream); z-index: 1000;
+        }
+        .frame-top { top: 0; left: 0; width: 100%; height: 20px; }
+        .frame-bottom { bottom: 0; left: 0; width: 100%; height: 20px; }
+        .frame-left { top: 0; left: 0; height: 100%; width: 20px; }
+        .frame-right { top: 0; right: 0; height: 100%; width: 20px; }
+
+        /* Sections */
+        .section-padding { padding: 12rem 2rem; }
+        
+        /* Interactive Menu Hover */
+        .menu-item {
+            border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+            transition: var(--transition);
+        }
+        .menu-item:hover {
+            padding-left: 2rem;
+            border-bottom-color: var(--gold);
+        }
+        .menu-preview {
+            position: fixed;
+            width: 350px; height: 450px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 50;
+            transform: scale(0.8);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            overflow: hidden;
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.5);
+        }
+
+        /* Parallax Image */
+        .parallax-wrap { overflow: hidden; position: relative; }
+        .parallax-img { transform: scale(1.2); }
+
+        /* Custom Button */
+        .btn-luxe {
+            padding: 1.5rem 3.5rem;
+            border: 1px solid var(--obsidian);
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            font-size: 0.7rem;
+            font-weight: 600;
+            position: relative;
+            transition: var(--transition);
+            background: transparent;
+            overflow: hidden;
+        }
+        .btn-luxe:hover {
+            background: var(--obsidian);
+            color: var(--cream);
+        }
+
+        .gold-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* AI Image Visualizer UI */
+        #ai-visualizer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10,10,10,0.98);
+            z-index: 2000;
+            padding: 2rem;
+        }
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 2px solid var(--gold);
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Reveal Animation Helpers */
+        .reveal-container { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+        .reveal-item { transform: translateY(100%); }
+
+        .vignette {
+            box-shadow: inset 0 0 150px rgba(0,0,0,0.4);
+        }
+    </style>
 </head>
-
-<style>
-    body{
-        background-color: black;
-        color: white;
-    }
-</style>
 <body>
-    
 
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
 
-    
+    <!-- Framing -->
+    <div class="frame-top"></div><div class="frame-bottom"></div>
+    <div class="frame-left"></div><div class="frame-right"></div>
 
-    <h1>Hello world</h1>
+    <!-- AI Visualizer Modal -->
+    <div id="ai-visualizer">
+        <div class="max-w-5xl mx-auto h-full flex flex-col items-center justify-center space-y-12">
+            <button onclick="closeVisualizer()" class="absolute top-10 right-10 text-white text-[10px] tracking-[0.5em] uppercase opacity-50 hover:opacity-100 transition-opacity">Close — Esc</button>
+            <div class="text-center space-y-4">
+                <h2 class="text-5xl serif text-white italic">Atelier Visionary</h2>
+                <div class="gold-line w-24 mx-auto opacity-50"></div>
+            </div>
+            
+            <div class="w-full max-w-2xl space-y-8">
+                <div class="flex flex-col space-y-2">
+                    <label class="text-white text-[10px] tracking-[0.3em] uppercase opacity-40">Describe your sensory preference</label>
+                    <div class="flex gap-6">
+                        <input type="text" id="ai-prompt" placeholder="A moonlit terrace overlooking a Tuscan vineyard..." class="flex-1 bg-transparent border-b border-white/20 text-white p-4 focus:outline-none focus:border-gold transition-colors serif text-xl">
+                        <button onclick="generateVision()" class="btn-luxe border-white text-white hover:bg-white hover:text-black">Render</button>
+                    </div>
+                </div>
+            </div>
 
+            <div id="ai-result-container" class="relative w-full max-w-4xl aspect-[16/9] border border-white/10 hidden items-center justify-center overflow-hidden bg-black/40">
+                <div id="ai-loader" class="hidden flex flex-col items-center gap-4">
+                    <span class="loader"></span>
+                    <p class="text-white text-[10px] tracking-widest uppercase opacity-50">Composing Masterpiece...</p>
+                </div>
+                <img id="ai-image" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </div>
 
-  
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-[500] px-12 py-10 flex justify-between items-center mix-blend-difference text-white">
+        <div class="flex items-center gap-4">
+            <span class="text-[10px] tracking-[0.5em] font-light opacity-60">EST — 2012</span>
+        </div>
+        <div class="absolute left-1/2 -translate-x-1/2">
+            <h1 class="text-3xl font-bold tracking-[0.5em] serif uppercase">FOODEAT</h1>
+        </div>
+        <div class="flex items-center gap-12">
+            <button onclick="openVisualizer()" class="text-[10px] tracking-[0.4em] uppercase text-[#c5a059] hover:brightness-125 transition-all">Atelier Vision</button>
+            <div class="w-10 h-[1px] bg-white opacity-20"></div>
+            <button class="text-[10px] tracking-[0.4em] uppercase hover:opacity-70 transition-opacity">Concierge</button>
+        </div>
+    </nav>
 
-    <h2>Hello I am using Git </h2>
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center relative bg-white overflow-hidden">
+        <div class="absolute inset-0 z-0 scale-110" id="hero-bg">
+            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=2074&auto=format&fit=crop" class="w-full h-full object-cover opacity-15 grayscale brightness-50">
+        </div>
+        
+        <div class="text-center z-10">
+            <div class="reveal-container mb-8">
+                <p class="text-[#c5a059] text-[10px] font-bold uppercase tracking-[0.8em] reveal-item">L'Art de la Gastronomie</p>
+            </div>
+            <h2 class="text-[9vw] leading-[0.9] serif mb-16 px-4">
+                <div class="reveal-container h-[10vw]">
+                    <span class="inline-block reveal-item">The Silent</span>
+                </div>
+                <div class="reveal-container h-[10vw]">
+                    <span class="inline-block italic font-normal reveal-item">Symphony</span>
+                </div>
+            </h2>
+            <div class="flex justify-center reveal-container" style="clip-path: none;">
+                <button class="btn-luxe opacity-0 transform translate-y-10" id="hero-cta" onclick="document.querySelector('#terroir').scrollIntoView({behavior:'smooth'})">Begin the Journey</button>
+            </div>
+        </div>
 
+        <div class="absolute bottom-20 right-12 flex items-center gap-8">
+            <span class="text-[10px] tracking-[0.4em] text-gray-400 uppercase">Scroll to Explore</span>
+            <div class="w-20 h-[1px] bg-black/10 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gold origin-left scale-x-0" id="scroll-bar"></div>
+            </div>
+        </div>
+    </section>
 
+    <!-- Terroir Section -->
+    <section id="terroir" class="section-padding bg-white grid lg:grid-cols-2 gap-24 items-center">
+        <div class="px-12 relative">
+            <div class="parallax-wrap aspect-[4/5] rounded-sm group overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=1771&auto=format&fit=crop" class="parallax-img w-full h-full object-cover grayscale transition-all duration-[2000ms] group-hover:grayscale-0 group-hover:scale-105" alt="Terroir">
+                <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-1000"></div>
+            </div>
+            <div class="absolute -bottom-8 -right-8 w-48 aspect-square border border-gold/30 z-[-1]"></div>
+        </div>
+        <div class="pr-24 space-y-16">
+            <div class="flex items-center gap-6">
+                <div class="w-20 h-[1px] bg-[#c5a059]"></div>
+                <span class="text-[10px] tracking-widest text-[#c5a059] uppercase">The Philosophy</span>
+            </div>
+            <h3 class="text-6xl serif leading-tight">Harvested from <br/><i>The Source</i></h3>
+            <p class="text-gray-500 font-light leading-relaxed text-xl max-w-xl">
+                We believe in the narrative of the soil. Each ingredient is a letter, each dish a story of the micro-climates that breathe life into our menu.
+            </p>
+            <div class="grid grid-cols-2 gap-16 pt-8">
+                <div class="border-l border-gold/30 pl-8">
+                    <span class="block text-3xl serif mb-3 italic">Estate</span>
+                    <span class="text-[10px] uppercase tracking-widest text-gray-400 leading-relaxed">Exclusively sourced from<br/>private heritage farms.</span>
+                </div>
+                <div class="border-l border-gold/30 pl-8">
+                    <span class="block text-3xl serif mb-3 italic">Seasonal</span>
+                    <span class="text-[10px] uppercase tracking-widest text-gray-400 leading-relaxed">Menu cycles dictated by<br/>the lunar harvest.</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
+    <!-- Featured Imagery Grid -->
+    <section class="bg-[#0a0a0a] py-40">
+        <div class="max-w-[1400px] mx-auto px-12">
+            <div class="grid grid-cols-12 gap-12 items-end mb-40">
+                <div class="col-span-12 lg:col-span-7">
+                    <div class="parallax-wrap aspect-video relative group">
+                        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-1000">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <h4 class="text-white text-4xl serif italic font-light tracking-widest">A Symphony of Texture</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-span-12 lg:col-span-5 pb-20">
+                    <div class="aspect-[4/5] w-full max-w-md ml-auto parallax-wrap">
+                        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=2074&auto=format&fit=crop" class="w-full h-full object-cover brightness-75">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Atelier - Interactive Menu -->
+    <section class="section-padding bg-[#0a0a0a] text-white overflow-hidden border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-40">
+                <h2 class="text-7xl serif italic font-normal mb-6">The Atelier</h2>
+                <p class="text-[#c5a059] text-[10px] uppercase tracking-[0.6em]">Winter Solstice Tasting</p>
+            </div>
+
+            <div class="relative">
+                <div class="menu-preview" id="menu-img">
+                    <img src="" class="w-full h-full object-cover" id="preview-src">
+                </div>
+
+                <div class="space-y-0">
+                    <div class="menu-item py-16 flex justify-between items-center cursor-pointer group" onmouseenter="showPreview('https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1769&auto=format&fit=crop')" onmouseleave="hidePreview()">
+                        <div class="flex items-baseline gap-16">
+                            <span class="text-[10px] font-light opacity-20 group-hover:opacity-100 transition-opacity">01</span>
+                            <h4 class="text-5xl serif group-hover:italic transition-all duration-500">Ombré Octopus</h4>
+                        </div>
+                        <div class="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all translate-x-10 group-hover:translate-x-0">
+                            <span class="text-[10px] tracking-widest uppercase">Explore Dish</span>
+                            <div class="w-12 h-[1px] bg-gold"></div>
+                        </div>
+                    </div>
+
+                    <div class="menu-item py-16 flex justify-between items-center cursor-pointer group" onmouseenter="showPreview('https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=2074&auto=format&fit=crop')" onmouseleave="hidePreview()">
+                        <div class="flex items-baseline gap-16">
+                            <span class="text-[10px] font-light opacity-20 group-hover:opacity-100 transition-opacity">02</span>
+                            <h4 class="text-5xl serif group-hover:italic transition-all duration-500">Venison Noir</h4>
+                        </div>
+                        <div class="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all translate-x-10 group-hover:translate-x-0">
+                            <span class="text-[10px] tracking-widest uppercase">Explore Dish</span>
+                            <div class="w-12 h-[1px] bg-gold"></div>
+                        </div>
+                    </div>
+
+                    <div class="menu-item py-16 flex justify-between items-center cursor-pointer group" onmouseenter="showPreview('https://images.unsplash.com/photo-1534422298391-e4f8c170db76?q=80&w=1770&auto=format&fit=crop')" onmouseleave="hidePreview()">
+                        <div class="flex items-baseline gap-16">
+                            <span class="text-[10px] font-light opacity-20 group-hover:opacity-100 transition-opacity">03</span>
+                            <h4 class="text-5xl serif group-hover:italic transition-all duration-500">Violette Meringue</h4>
+                        </div>
+                        <div class="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all translate-x-10 group-hover:translate-x-0">
+                            <span class="text-[10px] tracking-widest uppercase">Explore Dish</span>
+                            <div class="w-12 h-[1px] bg-gold"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Private Cellar Section -->
+    <section class="section-padding bg-[#f4f2ee] relative">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-40 items-center">
+            <div class="space-y-16">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-[1px] bg-black"></div>
+                    <span class="text-[10px] tracking-widest uppercase">The Sanctuary</span>
+                </div>
+                <h2 class="text-7xl serif">The Private <br/><i>Cellar</i></h2>
+                <p class="text-gray-500 font-light text-xl leading-relaxed">
+                    Access our vault of rare vintages. From the 1945 Bordeaux to the limited estate reserves of Tuscany. A sommelier curated experience for the few.
+                </p>
+                <div class="pt-8">
+                    <button class="btn-luxe hover:bg-gold hover:border-gold hover:text-white">Request Invitation</button>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="aspect-[3/4] bg-white p-12 border border-black/5 shadow-xl relative z-10">
+                    <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?q=80&w=1770&auto=format&fit=crop" class="w-full h-full object-cover grayscale brightness-90 hover:grayscale-0 transition-all duration-1000" alt="Wine">
+                </div>
+                <div class="absolute -bottom-16 -left-16 bg-[#0a0a0a] text-white p-16 max-w-sm shadow-2xl z-20">
+                    <p class="text-[10px] tracking-[0.5em] text-[#c5a059] mb-6">LATEST ACQUISITION</p>
+                    <p class="serif text-2xl mb-6 leading-tight">Romanée-Conti Grand Cru '90</p>
+                    <div class="w-16 h-[1px] bg-white/20"></div>
+                </div>
+                <div class="absolute top-10 right-10 w-full h-full border border-gold/20 -z-10 translate-x-12 translate-y-12"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="h-screen bg-[#0a0a0a] flex items-center justify-center text-center px-8 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20 scale-105" id="footer-bg">
+            <img src="https://images.unsplash.com/photo-1550966842-2849a2249821?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover grayscale">
+        </div>
+        <div class="relative z-10 space-y-12">
+            <h2 class="text-8xl lg:text-[12vw] serif text-white leading-[0.85]">The Zenith <br/><i class="font-light">Awaits</i></h2>
+            <div class="flex flex-col items-center gap-8">
+                <button class="btn-luxe border-white text-white hover:bg-white hover:text-black">Request a Table</button>
+                <p class="text-[10px] tracking-[0.8em] text-gold uppercase">Limited Reservations for 2026</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-white py-32 px-12 border-t border-black/5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start gap-24">
+            <div class="space-y-10">
+                <h3 class="text-3xl font-bold tracking-[0.6em] serif uppercase">FOODEAT</h3>
+                <p class="text-[10px] text-gray-400 tracking-[0.3em] max-w-xs uppercase leading-relaxed">
+                    Defining the future of luxury dining through tradition and innovation.
+                </p>
+                <div class="flex gap-8">
+                    <a href="#" class="text-[10px] tracking-widest uppercase hover:text-gold transition-colors">Instagram</a>
+                    <a href="#" class="text-[10px] tracking-widest uppercase hover:text-gold transition-colors">Vimeo</a>
+                    <a href="#" class="text-[10px] tracking-widest uppercase hover:text-gold transition-colors">LinkedIn</a>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-24">
+                <div class="space-y-6">
+                    <h6 class="text-[10px] font-bold tracking-[0.4em] uppercase mb-10 text-gold">Navigation</h6>
+                    <a href="#" class="block text-xs font-light text-gray-500 hover:text-black transition-colors uppercase tracking-widest">The Menu</a>
+                    <a href="#" class="block text-xs font-light text-gray-500 hover:text-black transition-colors uppercase tracking-widest">Terroir</a>
+                    <a href="#" class="block text-xs font-light text-gray-500 hover:text-black transition-colors uppercase tracking-widest">Our Chefs</a>
+                </div>
+                <div class="space-y-6">
+                    <h6 class="text-[10px] font-bold tracking-[0.4em] uppercase mb-10 text-gold">Concierge</h6>
+                    <a href="#" class="block text-xs font-light text-gray-500 hover:text-black transition-colors uppercase tracking-widest">Reservations</a>
+                    <a href="#" class="block text-xs font-light text-gray-500 hover:text-black transition-colors uppercase tracking-widest">Gifting</a>
+                    <a href="#" class="block text-xs font-light text-gray-500 hover:text-black transition-colors uppercase tracking-widest">Private Events</a>
+                </div>
+                <div class="hidden md:block space-y-6">
+                    <h6 class="text-[10px] font-bold tracking-[0.4em] uppercase mb-10 text-gold">Ateliers</h6>
+                    <p class="text-xs font-light text-gray-400 uppercase tracking-widest">Paris VIII</p>
+                    <p class="text-xs font-light text-gray-400 uppercase tracking-widest">Tokyo Ginza</p>
+                    <p class="text-xs font-light text-gray-400 uppercase tracking-widest">Manhattan</p>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-40 pt-16 border-t border-black/5 flex flex-col md:flex-row justify-between items-center gap-8">
+            <p class="text-[10px] tracking-[0.5em] text-gray-300">© 2026 FOODEAT — INTERNATIONAL</p>
+            <div class="flex gap-12">
+                <p class="text-[10px] tracking-[0.5em] text-gray-300">PRIVACY</p>
+                <p class="text-[10px] tracking-[0.5em] text-gray-300">TERMS</p>
+                <p class="text-[10px] tracking-[0.5em] text-gray-300">COOKIES</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const apiKey = "";
+        const visualizer = document.getElementById('ai-visualizer');
+        const aiPrompt = document.getElementById('ai-prompt');
+        const aiLoader = document.getElementById('ai-loader');
+        const aiImage = document.getElementById('ai-image');
+        const aiResult = document.getElementById('ai-result-container');
+
+        // Initial image for AI context (the one user provided)
+        const initialImageBase64 = "uploaded:Temp.jpg-3e3b648e-0a61-4402-902d-648efa6ea883";
+
+        async function generateVision() {
+            const prompt = aiPrompt.value.trim();
+            if (!prompt) return;
+
+            aiResult.classList.remove('hidden');
+            aiResult.classList.add('flex');
+            aiLoader.classList.remove('hidden');
+            aiImage.classList.add('hidden');
+
+            try {
+                // Using imagen-4.0-generate-001 for high-quality output
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        instances: [{ 
+                            prompt: `Ultra-luxurious, hyper-realistic fine dining scene, cinematic lighting, moody shadows, minimalist architectural masterpiece, 8k resolution, elegant atmosphere: ${prompt}` 
+                        }],
+                        parameters: { sampleCount: 1 }
+                    })
+                });
+
+                const result = await response.json();
+                if (result.predictions && result.predictions[0]) {
+                    const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                    aiImage.src = imageUrl;
+                    aiImage.classList.remove('hidden');
+                } else {
+                    throw new Error("Invalid response");
+                }
+            } catch (error) {
+                console.error("AI Generation failed:", error);
+                // Fallback or retry logic could go here
+            } finally {
+                aiLoader.classList.add('hidden');
+            }
+        }
+
+        function openVisualizer() {
+            visualizer.style.display = 'block';
+            gsap.fromTo(visualizer, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" });
+        }
+
+        function closeVisualizer() {
+            gsap.to(visualizer, { opacity: 0, duration: 0.6, ease: "power2.in", onComplete: () => { visualizer.style.display = 'none'; }});
+        }
+
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.3 });
+        });
+
+        document.querySelectorAll('button, a, .menu-item').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(follower, { scale: 1.5, borderColor: '#c5a059', duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(follower, { scale: 1, borderColor: '#c5a059', duration: 0.3 });
+            });
+        });
+
+        // Menu Preview
+        const menuImg = document.getElementById('menu-img');
+        const previewSrc = document.getElementById('preview-src');
+
+        function showPreview(src) {
+            previewSrc.src = src;
+            gsap.to(menuImg, { opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" });
+        }
+
+        function hidePreview() {
+            gsap.to(menuImg, { opacity: 0, scale: 0.8, duration: 0.5 });
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (menuImg.style.opacity > 0) {
+                gsap.to(menuImg, {
+                    x: e.clientX + 40,
+                    y: e.clientY - 225,
+                    duration: 0.8,
+                    ease: "power2.out"
+                });
+            }
+        });
+
+        // GSAP Initialization
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.onload = () => {
+            // Initial Reveal
+            const tl = gsap.timeline();
+            tl.to(".reveal-item", {
+                y: 0,
+                duration: 1.5,
+                stagger: 0.2,
+                ease: "power4.out"
+            })
+            .to("#hero-cta", {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                ease: "power2.out"
+            }, "-=0.5");
+
+            // Hero Parallax
+            gsap.to("#hero-bg", {
+                yPercent: 15,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "section",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+
+            // Scroll Progress
+            gsap.to("#scroll-bar", {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: true
+                }
+            });
+
+            // Parallax Images
+            document.querySelectorAll(".parallax-img").forEach(img => {
+                gsap.to(img, {
+                    yPercent: -20,
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: img.parentElement,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: true
+                    }
+                });
+            });
+
+            // Fade in sections
+            gsap.utils.toArray('section').forEach(section => {
+                gsap.from(section, {
+                    opacity: 0,
+                    y: 50,
+                    duration: 1,
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 80%",
+                        toggleActions: "play none none reverse"
+                    }
+                });
+            });
+        };
+
+        // Keyboard support for visualizer
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && visualizer.style.display === 'block') {
+                closeVisualizer();
+            }
+        });
+    </script>
 </body>
 </html>
